@@ -502,9 +502,36 @@ st.title("🚀 Arista ANTA Web GUI")
 st.markdown(f"Manage devices, configure tests, and execute network validations. *(Built on Arista ANTA v{ANTA_VERSION})*")
 st.divider()
 
-tab_dashboard, tab_creds, tab_inventory, tab_catalog, tab_cli, tab_help = st.tabs([
-    "🚀 Dashboard", "🔑 Credentials", "🌐 Manage Inventory", "📋 Manage Tests", "🛠️ Raw CLI", "❓ Help",
-])
+# "Execute Tests" lives in this bar above the tabs so it is reachable from every tab
+# (the button itself is created further down, next to the run logic, via `exec_slot`).
+exec_slot = st.container(key="exec_bar")
+st.markdown(
+    "<style>"
+    # `position: sticky` is limited to the element's parent, and the keyed container's wrapper is only as
+    # tall as the bar itself - so the wrapper (not the container) has to be the sticky element.
+    "div[data-testid='stLayoutWrapper']:has(> .st-key-exec_bar){position:sticky;top:3.75rem;z-index:990;"
+    "background:Canvas;border-bottom:1px solid rgba(128,128,128,.25);margin-bottom:.4rem;}"
+    ".st-key-exec_bar{padding:.35rem 0;}"
+    "</style>",
+    unsafe_allow_html=True,
+)
+
+
+def _goto_dashboard():
+    """Button callback: bump the tabs' key so they are re-created with Dashboard selected."""
+    st.session_state["tab_nonce"] = st.session_state.get("tab_nonce", 0) + 1
+
+
+_TAB_LABELS = ["🚀 Dashboard", "🔑 Credentials", "🌐 Manage Inventory", "📋 Manage Tests", "🛠️ Raw CLI", "❓ Help"]
+_nonce = st.session_state.get("tab_nonce", 0)
+try:
+    # New key + default => the browser switches to Dashboard right after Execute is clicked.
+    # The key only changes on an Execute click, so normal tab switching stays client-side.
+    tab_dashboard, tab_creds, tab_inventory, tab_catalog, tab_cli, tab_help = st.tabs(
+        _TAB_LABELS, key=f"main_tabs_{_nonce}", default=_TAB_LABELS[0] if _nonce else None,
+    )
+except TypeError:  # older Streamlit without tabs(key=, default=): Execute works but does not switch tab
+    tab_dashboard, tab_creds, tab_inventory, tab_catalog, tab_cli, tab_help = st.tabs(_TAB_LABELS)
 
 # ==========================================
 # TAB 1: CREDENTIALS
@@ -2070,12 +2097,22 @@ with tab_dashboard:
         + len(_dashboard_anta_inv.get("networks", []))
         + len(_dashboard_anta_inv.get("ranges", []))
     )
-    _execute_disabled = _dash_device_catalog and not _dash_cat_devices
+    _execute_disabled = (_dash_device_catalog and not _dash_cat_devices) or _total_devices == 0
     _run_clicked = False
     if _total_devices == 0:
         st.error("⚠️ Inventory is empty - add at least one device, network, or IP range in \"Manage Inventory\" before running tests.")
-    else:
-        _run_clicked = st.button("🚀 Execute Tests", type="primary", use_container_width=True, disabled=_execute_disabled)
+    with exec_slot:
+        _bc1, _bc2 = st.columns([1, 3], vertical_alignment="center")
+        with _bc1:
+            _run_clicked = st.button(
+                "🚀 Execute Tests", type="primary", use_container_width=True,
+                disabled=_execute_disabled, on_click=_goto_dashboard, key="btn_execute_tests",
+            )
+        with _bc2:
+            if _dash_device_catalog:
+                st.caption(f"Profile **{_dash_prof_name}**: {len(_dash_cat_devices)} device catalog(s)")
+            else:
+                st.caption(f"{selected_run_count} test(s) selected on {_total_devices} inventory entr{'y' if _total_devices == 1 else 'ies'}")
 
     if _run_clicked and _dash_device_catalog:
         # Same isolated-env approach as the standard run below.

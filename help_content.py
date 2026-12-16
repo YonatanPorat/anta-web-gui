@@ -624,7 +624,7 @@ FAQ = [
         "That is expected. Many tests ship with **example values** (for example EOS version `4.30.2F`, interface `Ethernet1`, LLDP neighbor `switch2`). They fail until you replace them with values from your network. Tests marked ⚙️ in the Test reference need your values; the others are plain health checks. Start with the Basic profile, fix the ⚙️ values, and add areas gradually.",
     ),
     (
-        "The Execute Tests button is missing and I see \"Inventory is empty\"",
+        "The Execute Tests button is greyed out and I see \"Inventory is empty\"",
         "Add at least one device, network or IP range in **Manage Inventory** and click **Save Inventory**.",
     ),
     (
@@ -714,7 +714,7 @@ def render_help(st, category_keys: dict[str, list[str]]) -> None:
 2. **Manage Inventory** – add your switches. In *Specific Hosts* put the IP or DNS name in **host**, a friendly name in **name**, and optionally **tags** such as `leaf` or `spine`. Click **Save Inventory**.
 3. **Pick what to test** – in the sidebar choose **Basic NRFU (Quick Check)** and click **Load**. This selects eight everyday health checks.
 4. *(Optional)* **Manage Tests** – review the selection and fill in the values the tests need (interfaces, versions, neighbors…).
-5. **Dashboard** → **Execute Tests**. When it finishes you get a summary, a table with one row per test per switch, and expandable details for every failure.
+5. Click **Execute Tests** (top of the page, visible from every tab). It takes you to the **Dashboard**. When it finishes you get a summary, a table with one row per test per switch, and expandable details for every failure.
 
 > **Tip:** start small. Get the Basic profile green on one or two switches, then add test areas and more switches. Running everything at once on default values produces a wall of failures that mostly means "values not filled in yet".
             """
@@ -763,7 +763,7 @@ After the container starts, an extra profile named **AVD design catalogs** appea
 
 1. In the sidebar, **Select Active Profile** > **AVD design catalogs**. The sidebar lists how many catalog files were found and their names. You do not need Load.
 2. Open the **Dashboard**. It says *Ready to execute device catalogs for N switch(es)*.
-3. Click **Execute Tests**. Switches run in parallel and the progress line shows which one just finished.
+3. Click **Execute Tests** (the button at the top of every page). It switches to the Dashboard. Switches run in parallel and the progress line shows which one just finished.
 4. Read the summary, the table (one row per test per switch) and the failure details grouped by switch. **Download CSV / JSON** saves the result.
 
 #### 5. Good to know
@@ -812,7 +812,7 @@ After the container starts, an extra profile named **AVD design catalogs** appea
 
 | Tab | Use it to |
 |---|---|
-| **Dashboard** | Run the selected tests and read the results. |
+| **Dashboard** | See the results of a run (the Execute Tests button at the top of the page brings you here). |
 | **Credentials** | Set the switch username and password. |
 | **Manage Inventory** | Add, edit, import and export the switches to test. |
 | **Manage Tests** | Tick tests and fill in their values, one category at a time. The last category, **Custom YAML**, takes tests written in ANTA catalog format; they are added to every run on top of the ticks (invalid YAML or an unknown test shows up as a *Catalog Pre-Validator* error row). |
@@ -879,7 +879,7 @@ The left column lists the categories; pick one to see its tests on the right.
         with st.expander(" Dashboard and reading results"):
             st.markdown(
                 """
-**Execute Tests** runs the selected tests on the devices that match your inventory and Filter Tags. Each run has a **Run ID**.
+The **Execute Tests** button sits in a bar at the top of the page and is visible from every tab, so you can change a test or an inventory entry and run it straight away. Clicking it takes you to this Dashboard. It runs the selected tests on the devices that match your inventory and Filter Tags. Each run has a **Run ID**.
 
 The **Test Summary** counts:
 
